@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "lutaml/model"
+require_relative "../serialization_guard"
 
 module Elkrb
   module Graph
     class Label < Lutaml::Model::Serializable
+      include SerializationGuard
+
       attribute :id, :string
       attribute :text, :string
       attribute :x, :float

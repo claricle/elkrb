@@ -2,12 +2,15 @@
 
 require "lutaml/model"
 require_relative "../geometry/point"
+require_relative "../serialization_guard"
 require_relative "read_only_mapping"
 
 module Elkrb
   module Graph
     # Represents a section of an edge with routing information
     class EdgeSection < Lutaml::Model::Serializable
+      include SerializationGuard
+
       attribute :id, :string
       attribute :start_point, Geometry::Point
       attribute :end_point, Geometry::Point
@@ -70,6 +73,7 @@ module Elkrb
     end
 
     class Edge < Lutaml::Model::Serializable
+      include SerializationGuard
       include ReadOnlyMapping
 
       attribute :id, :string

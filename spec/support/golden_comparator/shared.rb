@@ -56,15 +56,17 @@ module GoldenComparator
 
   # Round-trips the model through its own `json do` mapping. A NaN/Infinity
   # coordinate (RC8: a zero-length section can produce one) makes `to_json`
-  # raise `JSON::GeneratorError` deep inside lutaml — re-raised here with a
-  # message naming the actual bug instead of a bare stdlib backtrace.
+  # raise from Elkrb::SerializationGuard -- re-raised here with a message
+  # naming the actual bug instead of a bare backtrace. (The guard is what
+  # refuses it: lutaml 0.12 no longer raises JSON::GeneratorError, it writes
+  # the STRING "NaN" and a comparison against that would be meaningless.)
   def to_comparable(actual)
     return actual if actual.is_a?(Hash)
 
     JSON.parse(actual.to_json)
-  rescue JSON::GeneratorError => e
-    raise "actual layout result contains a non-finite coordinate " \
-          "(NaN/Infinity), cannot compare: #{e.message}"
+  rescue Elkrb::SerializationError => e
+    raise "actual layout result cannot be serialized, cannot compare: " \
+          "#{e.class}: #{e.message}"
   end
 
   # RECT_FIELDS survives for ONE caller: the root graph's own geometry.

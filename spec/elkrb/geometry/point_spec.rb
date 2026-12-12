@@ -24,26 +24,35 @@ RSpec.describe Elkrb::Geometry::Point do
     end
   end
 
-  # The three serialization invariants the initialize shape rests on. Deleting
-  # `initialize` outright breaks the first. The second covers the branch that
-  # was removed: it WAS reachable -- an unknown keyword hit it and produced a
-  # fictitious (0,0) -- so restoring it turns that example red.
+  # The serialization contract of a bare instance, which is lutaml's rather
+  # than elkrb's since 0.12: constructor defaults are materialized
+  # (lutaml/lutaml#1402), so a `.new`-built Point emits both coordinates and
+  # `to_format(from_format(to_format(x))) == to_format(x)` holds for it. The
+  # initialize shape that used to force explicit zeros -- and with it the
+  # `Point.new(foo: 1).to_json == "{}"` rendering -- is gone; the keyword-only
+  # arity is all that is left of it.
   describe "serialization of a bare instance" do
     it "renders explicit zeros when built with no arguments" do
       expect(JSON.parse(described_class.new.to_json))
         .to eq("x" => 0.0, "y" => 0.0)
     end
 
-    it "renders nothing when built with only unknown keywords" do
-      expect(JSON.parse(described_class.new(foo: 1).to_json)).to eq({})
+    it "renders defaulted coordinates when built with only unknown keywords" do
+      expect(JSON.parse(described_class.new(foo: 1).to_json))
+        .to eq("x" => 0.0, "y" => 0.0)
     end
 
-    # The missing coordinate IS defaulted internally -- Point.new(x: 1).y is
-    # 0.0 -- it is only omitted from the serialized output, because a default
-    # lutaml never marked as set does not render. Pinned because it is
-    # surprising and no card owns it, so a later change is deliberate.
-    it "renders only the coordinate it was given" do
-      expect(JSON.parse(described_class.new(x: 1.0).to_json)).to eq("x" => 1.0)
+    # The missing coordinate is defaulted internally and rendered too now: an
+    # omitted key could not survive a round trip, so the default is written.
+    it "renders the coordinate it was given next to the defaulted one" do
+      expect(JSON.parse(described_class.new(x: 1.0).to_json))
+        .to eq("x" => 1.0, "y" => 0.0)
+    end
+
+    # The y key is quoted in YAML on purpose: `y` is a YAML 1.1 boolean-like
+    # token, and the emitter quotes it so it cannot read back as true.
+    it "renders the same coordinates in YAML, with the y key quoted" do
+      expect(described_class.new.to_yaml).to eq("---\nx: 0.0\n\"y\": 0.0\n")
     end
   end
 

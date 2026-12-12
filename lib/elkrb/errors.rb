@@ -18,6 +18,54 @@ module Elkrb
   # Exception raised when graph validation fails
   class ValidationError < Error; end
 
+  # Exception raised when a model cannot be emitted. Carries the attribute path
+  # the offender sits at, so a caller can name it without re-parsing the
+  # message. See Elkrb::SerializationGuard for why these are raised at all.
+  class SerializationError < Error
+    attr_reader :path
+
+    def initialize(message, path: nil)
+      @path = path
+      super(message)
+    end
+  end
+
+  # A String attribute that is not text in any encoding: a lone UTF-16
+  # surrogate (the ELKT lexer packs it to CESU-8, which is not valid UTF-8), or
+  # bytes tagged ASCII-8BIT above 0x7F. Reaching a format lane, such a value is
+  # dropped or truncated in silence -- in every format, `to_hash` included.
+  class InvalidTextError < SerializationError
+    attr_reader :value
+
+    def initialize(path:, value:)
+      @value = value
+      super("#{path} holds a String no output format can carry " \
+            "(#{value.encoding.name}, bytes #{bytes_of(value)}): it would be " \
+            "dropped or truncated, not written", path: path)
+    end
+
+    private
+
+    def bytes_of(value)
+      value.bytes.first(12).map { |byte| format("%02X", byte) }.join(" ")
+    end
+  end
+
+  # A non-finite number (NaN, Infinity) on its way into a format that has no
+  # spelling for it: the JSON lanes write the STRING "NaN", which reads back
+  # as 0.0. YAML spells `.nan`/`.inf` and round-trips, so it is not refused.
+  class NonFiniteNumberError < SerializationError
+    attr_reader :value, :output_format
+
+    def initialize(path:, value:, output_format:)
+      @value = value
+      @output_format = output_format
+      super("#{path} is #{value}, which #{output_format.to_s.upcase} has no " \
+            "number spelling for: it would be written as the string " \
+            "#{value.inspect}", path: path)
+    end
+  end
+
   # Exception raised when input cannot be parsed. Carries the source position
   # so a caller can report it without re-parsing the message.
   class ParseError < Error

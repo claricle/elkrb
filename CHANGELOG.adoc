@@ -2,6 +2,24 @@
 
 All notable changes to Elkrb are recorded here.
 
+== 2.0.2
+
+* The model dependency is `lutaml` (`~> 0.12`), the renamed `lutaml-model`.
+  Documents written by 2.0.1 read unchanged, with two visible differences in
+  output: a defaulted coordinate is now written out instead of omitted, and a
+  YAML document quotes the `y` key, which YAML 1.1 would otherwise read back as
+  a boolean.
+* A graph that cannot be written now fails with an elkrb error instead of a
+  stdlib one. `Elkrb::InvalidTextError` names the attribute holding a String no
+  format can carry (a lone UTF-16 surrogate, for instance) and
+  `Elkrb::NonFiniteNumberError` names a NaN or Infinity coordinate on its way
+  into JSON, which has no spelling for it. Both carry the attribute path, and
+  both are `Elkrb::SerializationError`. YAML still writes `.nan`/`.inf`, which
+  read back unchanged.
+* `elkrb.gemspec` is ASCII only, comments included. A non-ASCII byte in it made
+  `bundler/setup` fail under a non-UTF-8 locale, which is how `elkrb validate`
+  stopped printing its ASCII report.
+
 == 2.0.1 (2026-11-02)
 
 * The layered algorithm honours `elk.alignment` on a node: LEFT or RIGHT in a

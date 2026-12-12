@@ -35,4 +35,17 @@ RSpec.describe "elkrb.gemspec" do
     expect(gemspec.metadata.fetch("changelog_uri"))
       .to eq("https://github.com/claricle/elkrb/blob/v2/CHANGELOG.adoc")
   end
+
+  # RubyGems reads a gemspec with the default external encoding, so ONE
+  # non-ASCII byte anywhere in the file -- an em dash in a comment is enough --
+  # raises Encoding::UndefinedConversionError out of `bundler/setup`, which
+  # every `bundle exec` child loads before it runs a line of elkrb. Measured
+  # on the lutaml 0.12 migration: `elkrb validate` under
+  # RUBYOPT=-EUS-ASCII:US-ASCII died before printing a byte, and the two
+  # ASCII-contract examples in spec/elkrb/cli/validate_spec.rb went red.
+  it "stays ASCII, so a non-UTF-8 locale can still load it" do
+    bytes = File.binread(File.join(root, "elkrb.gemspec"))
+
+    expect(bytes.each_byte.reject { |byte| byte < 0x80 }).to eq([])
+  end
 end

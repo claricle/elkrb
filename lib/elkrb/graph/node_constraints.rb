@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "lutaml/model"
+require_relative "../serialization_guard"
 require_relative "read_only_mapping"
 
 module Elkrb
@@ -13,6 +14,8 @@ module Elkrb
     #   offset = RelativeOffset.new(x: 100, y: 50)
     #   # Position 100px right, 50px down from reference
     class RelativeOffset < Lutaml::Model::Serializable
+      include SerializationGuard
+
       attribute :x, :float, default: -> { 0.0 }
       attribute :y, :float, default: -> { 0.0 }
 
@@ -61,6 +64,7 @@ module Elkrb
     #   )
     #   # Node positioned 150px right of backend_service
     class NodeConstraints < Lutaml::Model::Serializable
+      include SerializationGuard
       include ReadOnlyMapping
 
       attribute :fixed_position, :boolean, default: -> { false }
