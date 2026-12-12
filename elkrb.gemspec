@@ -39,6 +39,6 @@ Gem::Specification.new do |spec|
   # Capped below 0.9 on purpose. NodeConstraints mirrors lutaml's own
   # deserialization for the legacy YAML spellings, so a minor bump can change
   # what it does. Lift the cap once the new minor is checked.
-  spec.add_dependency "lutaml-model", ">= 0.8", "< 0.9"
+  spec.add_dependency "lutaml", "~> 0.12.0"
   spec.add_dependency "thor", "~> 1.4"
 end
