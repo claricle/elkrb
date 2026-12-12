@@ -35,7 +35,7 @@ module Elkrb
       #
       # Style/RedundantInitialize reads the body as a bare `super`, and it is
       # one: the keyword signature above it is the entire method.
-      def initialize(**attributes) # rubocop:disable Style/RedundantInitialize
+      def initialize(**attributes)
         super
       end
 
