@@ -2,10 +2,13 @@
 
 require "lutaml/model"
 require_relative "node_constraints"
+require_relative "../serialization_guard"
 
 module Elkrb
   module Graph
     class Node < Lutaml::Model::Serializable
+      include SerializationGuard
+
       attribute :id, :string
       attribute :x, :float
       attribute :y, :float

@@ -4,6 +4,7 @@ require "logger"
 
 require_relative "elkrb/version"
 require_relative "elkrb/errors"
+require_relative "elkrb/serialization_guard"
 
 # Geometry
 require_relative "elkrb/geometry/point"

@@ -227,18 +227,18 @@ true
 ---
 id: root
 x: 0.0
-y: 0.0
+"y": 0.0
 width: 124.0
 height: 164.0
 children:
 - id: n1
   x: 12.0
-  y: 12.0
+  "y": 12.0
   width: 100.0
   height: 60.0
 - id: n2
   x: 12.0
-  y: 92.0
+  "y": 92.0
   width: 100.0
   height: 60.0
 edges:
@@ -251,10 +251,10 @@ edges:
   - id: e1_s0
     start_point:
       x: 62.0
-      y: 72.0
+      "y": 72.0
     end_point:
       x: 62.0
-      y: 92.0
+      "y": 92.0
     incoming_shape: n1
     outgoing_shape: n2
   container: root
@@ -264,6 +264,10 @@ layout_options:
 ----
 
 `result.to_json` writes the same graph in ELK JSON.
+
+The `"y"` key is quoted on purpose: `y` is one of YAML 1.1's boolean-like
+tokens, and the emitter quotes it so that reading the document back cannot turn
+a coordinate into `true`.
 
 === Call-level options
 
@@ -1086,7 +1090,7 @@ file fails.
 [source,sh]
 ----
 $ elkrb version
-elkrb version 2.0.1
+elkrb version 2.0.2
 ----
 
 == Benchmarking

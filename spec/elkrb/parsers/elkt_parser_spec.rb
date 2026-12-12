@@ -322,18 +322,25 @@ RSpec.describe Elkrb::Parsers::ElktParser do
     # ELK accepts a lone surrogate and emits one UTF-16 code unit with no
     # diagnostic, so raising here rejected valid input. Ruby packs it to
     # CESU-8, giving a String that is NOT valid UTF-8 -- which is why this is
-    # asserted at the Hash layer and has no committed .json: Graph#to_json
-    # raises JSON::GeneratorError on it. Pair-combining still applies and is
-    # what keeps ordinary astral characters JSON-safe; the two rules do not
-    # conflict, they cover paired and unpaired input respectively.
+    # asserted at the Hash layer and has no committed .json: a graph carrying
+    # it cannot be written. That refusal used to come from Ruby's own
+    # generator (JSON::GeneratorError); lutaml 0.12 raises nothing and drops
+    # the value instead, so it is Elkrb::SerializationGuard's now, under an
+    # elkrb name. Pair-combining still applies and is what keeps ordinary
+    # astral characters JSON-safe; the two rules do not conflict, they cover
+    # paired and unpaired input respectively.
     it "accepts a lone surrogate as one UTF-16 code unit" do
       text = parse(%(node n { label "\\uD83D" }\n))
         .dig(:children, 0, :labels, 0, :text)
 
       expect(text.unpack1("U")).to eq(0xD83D)
       expect(text.valid_encoding?).to be(false)
-      expect { Elkrb::Graph::Graph.from_hash(parse(%(node n { label "\\uD83D" }\n))).to_json }
-        .to raise_error(JSON::GeneratorError)
+      parsed = parse(%(node n { label "\\uD83D" }\n))
+      expect do
+        Elkrb::Graph::Graph.from_hash(parsed).to_json
+      end.to raise_error(Elkrb::InvalidTextError) { |error|
+        expect(error.path).to eq("children[0].labels[0].text")
+      }
     end
 
     it "still combines a surrogate pair into one JSON-safe character" do

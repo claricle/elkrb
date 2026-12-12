@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "lutaml/model"
+require_relative "../serialization_guard"
 
 module Elkrb
   module Geometry
     class Point < Lutaml::Model::Serializable
+      include SerializationGuard
+
       attribute :x, :float, default: -> { 0.0 }
       attribute :y, :float, default: -> { 0.0 }
 
@@ -18,15 +21,22 @@ module Elkrb
         map "y", to: :y
       end
 
-      # The explicit zeros matter: a lutaml default is not marked as set and so
-      # would not be rendered, making a bare Point serialize to {} instead of
-      # {"x":0.0,"y":0.0}.
-      def initialize(**attributes)
-        if attributes.empty?
-          super(x: 0.0, y: 0.0)
-        else
-          super
-        end
+      # Keyword-only on purpose. lutaml's own constructor takes the attributes
+      # Hash as a positional argument, so without this a bare `Point.new(1, 2)`
+      # dies inside it with a NoMethodError (`undefined method 'dig' for an
+      # instance of Float`) instead of the ArgumentError this gem promises.
+      #
+      # Nothing else happens here any more. The explicit zeros it used to force
+      # were compensation for lutaml 0.8 not rendering a default it had not
+      # seen assigned: 0.12 materializes constructor defaults (lutaml#1402), so
+      # a `.new`-built Point emits both coordinates whether they were given or
+      # defaulted, and `to_format(from_format(to_format(x))) == to_format(x)`
+      # holds for it.
+      #
+      # Style/RedundantInitialize reads the body as a bare `super`, and it is
+      # one: the keyword signature above it is the entire method.
+      def initialize(**attributes) # rubocop:disable Style/RedundantInitialize
+        super
       end
 
       def +(other)

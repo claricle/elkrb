@@ -198,7 +198,9 @@ RSpec.describe "have_finite_coordinates" do
   # junction_points is the third coordinate collection on an Edge and it
   # went unchecked: this graph satisfied the matcher and then raised
   # JSON::GeneratorError from `to_json`, which is the failure the matcher
-  # exists to catch first.
+  # exists to catch first. The refusal is Elkrb::SerializationGuard's now --
+  # lutaml 0.12 no longer raises, it writes the STRING "NaN" -- so the
+  # assertion is on the elkrb error, and on the path it names.
   it "rejects an edge carrying a non-finite junction point" do
     edge = Elkrb::Graph::Edge.new(id: "e", sources: ["a"], targets: ["a"])
     edge.sections = []
@@ -209,7 +211,10 @@ RSpec.describe "have_finite_coordinates" do
     graph.edges = [edge]
 
     expect(graph).not_to have_finite_coordinates
-    expect { graph.to_json }.to raise_error(JSON::GeneratorError)
+    expect { graph.to_json }
+      .to raise_error(Elkrb::NonFiniteNumberError) { |error|
+        expect(error.path).to eq("edges[0].junction_points[0].x")
+      }
   end
 
   it "rejects an edge label carrying a non-finite position" do
