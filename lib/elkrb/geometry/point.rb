@@ -33,9 +33,10 @@ module Elkrb
       # defaulted, and `to_format(from_format(to_format(x))) == to_format(x)`
       # holds for it.
       #
-      # Style/RedundantInitialize reads the body as a bare `super`, and it is
-      # one: the keyword signature above it is the entire method.
-      def initialize(**attributes)
+      # The keyword-only signature is the API promise: `Point.new(1, 2)`
+      # must raise ArgumentError, not the lutaml constructor's NoMethodError.
+      # Style/UselessMethodDefinition sees only the bare `super` body.
+      def initialize(**attributes) # rubocop:disable Style/UselessMethodDefinition
         super
       end
 
