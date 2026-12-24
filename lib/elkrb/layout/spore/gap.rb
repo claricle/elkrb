@@ -11,7 +11,7 @@ module Elkrb
       module Gap
         # Corner pairs that make up a rectangle's four sides, indexing
         # [top left, bottom left, top right, bottom right].
-        EDGE_CORNERS = [[0, 2], [0, 1], [3, 2], [3, 1]].freeze
+        EDGE_CORNERS = Ractor.make_shareable([[0, 2], [0, 1], [3, 2], [3, 1]])
 
         module_function
 

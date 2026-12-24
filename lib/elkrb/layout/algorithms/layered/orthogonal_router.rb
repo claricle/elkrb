@@ -52,10 +52,14 @@ module Elkrb
           TOLERANCE = Orthogonal::HyperEdgeSegment::TOLERANCE
           # Node side that faces the next layer, and the side that faces the
           # previous one, per direction.
-          FACING_SIDES = {
-            "RIGHT" => %w[EAST WEST], "LEFT" => %w[WEST EAST],
-            "DOWN" => %w[SOUTH NORTH], "UP" => %w[NORTH SOUTH]
-          }.freeze
+          FACING_SIDES = Ractor.make_shareable(
+            {
+              "RIGHT" => %w[EAST WEST],
+              "LEFT" => %w[WEST EAST],
+              "DOWN" => %w[SOUTH NORTH],
+              "UP" => %w[NORTH SOUTH],
+            },
+          )
 
           # @param layers [Array<Array>] nodes and DummySlots per layer
           # @param port_order [PortOrder]

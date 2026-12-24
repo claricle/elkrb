@@ -525,8 +525,14 @@ RSpec.describe "Elkrb layout corpus" do
       algorithms = registry.instance_variable_get(:@algorithms).dup
       metadata = registry.instance_variable_get(:@metadata).dup
       example.run
-      registry.instance_variable_set(:@algorithms, algorithms)
-      registry.instance_variable_set(:@metadata, metadata)
+      # Restore shareable (CONTEXT-ARCHITECTURE.md): the registry is
+      # global read-only content a worker Ractor reads.
+      registry.instance_variable_set(
+        :@algorithms, Ractor.make_shareable(algorithms)
+      )
+      registry.instance_variable_set(
+        :@metadata, Ractor.make_shareable(metadata)
+      )
     end
 
     it "refuses the destination before creating it when the guard says so" do

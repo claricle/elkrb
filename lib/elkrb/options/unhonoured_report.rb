@@ -22,7 +22,7 @@ module Elkrb
       ALGORITHM_ID = "elk.algorithm"
       # Takes an algorithm name as written; answers the name it is
       # registered under, or nil when it is not registered.
-      AS_WRITTEN = :to_s.to_proc
+      AS_WRITTEN = Ractor.make_shareable(:to_s.to_proc)
       private_constant :NESTED_COLLECTIONS, :CONTROL_CHARACTERS, :ALGORITHM_ID
 
       # @param graph [Elkrb::Graph::Graph]

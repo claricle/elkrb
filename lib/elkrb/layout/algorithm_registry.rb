@@ -5,8 +5,13 @@ require_relative "../options/registry"
 module Elkrb
   module Layout
     class AlgorithmRegistry
-      @algorithms = {}
-      @metadata = {}
+      # GLOBAL READ-ONLY content (CONTEXT-ARCHITECTURE.md): the tables
+      # are published copy-on-write and deep-frozen, so a worker Ractor
+      # reads the frozen snapshot (a plain class-level Hash raises
+      # Ractor::IsolationError there). Registration happens at load, on
+      # the main Ractor.
+      @algorithms = {}.freeze
+      @metadata = {}.freeze
 
       class << self
         # Resolves the same way #get does, so re-registering an algorithm
@@ -14,8 +19,12 @@ module Elkrb
         # entry beside it under the folded key.
         def register(name, algorithm_class, metadata = {})
           name_str = resolve_key(name)
-          @algorithms[name_str] = algorithm_class
-          @metadata[name_str] = metadata
+          @algorithms = Ractor.make_shareable(
+            @algorithms.merge(name_str => algorithm_class),
+          )
+          @metadata = Ractor.make_shareable(
+            @metadata.merge(name_str => metadata),
+          )
         end
 
         def get(name)
