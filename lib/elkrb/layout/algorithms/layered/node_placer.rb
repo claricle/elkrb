@@ -28,10 +28,12 @@ module Elkrb
             "LEFT" => 0.0, "RIGHT" => 1.0,
             "TOP" => 0.0, "BOTTOM" => 1.0
           }.freeze
-          LAYER_SIDES = {
-            horizontal: %w[LEFT RIGHT CENTER],
-            vertical: %w[TOP BOTTOM CENTER],
-          }.freeze
+          LAYER_SIDES = Ractor.make_shareable(
+            {
+              horizontal: %w[LEFT RIGHT CENTER],
+              vertical: %w[TOP BOTTOM CENTER],
+            },
+          )
 
           attr_writer :index, :port_order, :orthogonal
           # @return [#call] the `elk.alignment` of a node, given the node

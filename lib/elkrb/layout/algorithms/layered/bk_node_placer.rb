@@ -17,8 +17,8 @@ module Elkrb
         # :balanced)` the passes are aligned on the narrowest and every node
         # takes the mean of its two middle coordinates.
         class BkNodePlacer
-          PASSES = [%i[left down], %i[left up],
-                    %i[right down], %i[right up]].freeze
+          PASSES = Ractor.make_shareable([%i[left down], %i[left up],
+                                          %i[right down], %i[right up]])
 
           # @param layers [Array<Array>] nodes and DummySlots per layer
           # @param port_order [PortOrder]
