@@ -39,11 +39,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      # The pin must be newer than the Ruby it installs: setup-ruby resolves
-      # `4.1` through the version list bundled at the pinned commit. v1.350.0
-      # (f884dc15, "Add ruby-4.1.0") is the first release listing Ruby 4.1.0
-      # final; earlier pins resolved `4.1` to a preview.
-      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           rubygems: latest
