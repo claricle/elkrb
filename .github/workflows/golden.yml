@@ -11,12 +11,17 @@ on:
 
 jobs:
   golden:
+    name: golden on Ruby ${{ matrix.ruby }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.4", "4.1"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ruby/setup-ruby@e81a8fa391b11a595c1b7ed84177cc0fe02faf83 # v1
         with:
-          ruby-version: "3.4"
+          ruby-version: ${{ matrix.ruby }}
           # No Gemfile.lock is committed in this gem (ground rule: resolves
           # fresh every run) -- bundler-cache keys off a committed lockfile,
           # so it would either no-op or cache a lockfile this repo doesn't

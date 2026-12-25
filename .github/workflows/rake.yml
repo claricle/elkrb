@@ -24,8 +24,13 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        ruby: ["3.3", "3.4", "4.0"]
+        ruby: ["3.3", "3.4", "4.0", "4.1"]
         os: [macos-latest, ubuntu-latest, windows-latest]
+        # ruby/setup-ruby has no Ruby 4.1 build for Windows yet (ruby-builder
+        # ships 4.1 for Linux and macOS only), so that combination cannot run.
+        exclude:
+          - ruby: "4.1"
+            os: windows-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
