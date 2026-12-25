@@ -48,8 +48,15 @@ module Elkrb
         map "properties", to: :properties
       end
 
+      # The constructor-only defaults below stay constructor-only: the
+      # deserialization constructor seeds a parsed document's state and
+      # resets it after this body (lutaml routes from_* through the
+      # subclass initialize since 0.12.8), so they must not leak into a
+      # parsed document.
       def initialize(**attributes)
         super
+        return if lutaml_constructor_seeded
+
         @id ||= "root"
         @x ||= 0.0
         @y ||= 0.0

@@ -11,14 +11,17 @@ module Elkrb
       attribute :x, :float, default: -> { 0.0 }
       attribute :y, :float, default: -> { 0.0 }
 
+      # render_default: a coordinate the constructor defaulted is
+      # written out too — an omitted key could not survive a round trip
+      # (lutaml omits constructor defaults unless asked: lutaml#1589).
       key_value do
-        map "x", to: :x
-        map "y", to: :y
+        map "x", to: :x, render_default: true
+        map "y", to: :y, render_default: true
       end
 
       yaml do
-        map "x", to: :x
-        map "y", to: :y
+        map "x", to: :x, render_default: true
+        map "y", to: :y, render_default: true
       end
 
       # Keyword-only on purpose. lutaml's own constructor takes the attributes
