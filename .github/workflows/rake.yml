@@ -16,7 +16,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     # 4.1 (#127) is informational until lutaml ships a 4.1.0-final
     # platform build (lutaml#1936) and ruby/setup-ruby lists 4.1.0
-    # (the 4.1 leg resolves to the latest 4.1.x it knows — preview2).
+    # (the pinned setup-ruby carries the 4.1 previews; the leg
+    # resolves to the latest 4.1.x it knows — preview2 today).
     continue-on-error: ${{ matrix.ruby == '4.0' || matrix.ruby == '4.1' }}
     concurrency:
       group: >-
@@ -37,7 +38,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: ruby/setup-ruby@e81a8fa391b11a595c1b7ed84177cc0fe02faf83 # v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: ${{ matrix.ruby }}
           rubygems: latest
