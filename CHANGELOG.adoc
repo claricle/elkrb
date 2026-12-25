@@ -2,6 +2,25 @@
 
 All notable changes to Elkrb are recorded here.
 
+== 2.0.4
+
+* Ruby 4.1 joins the test matrix (`rake` and `golden`): ubuntu-latest and
+  macos-latest; the 4.1 + windows-latest combination is excluded because
+  ruby-builder ships no 4.1 for Windows yet. The pinned `ruby/setup-ruby` moves
+  to the v1 commit that knows the 4.1 previews, so a `4.1` leg resolves.
+
+== 2.0.3
+
+* The layout registry and the option constants are Ractor-shareable: the
+  `AlgorithmRegistry` is copy-on-write and `BkNodePlacer::PASSES`,
+  `NodePlacer::LAYER_SIDES`, `OrthogonalRouter::FACING_SIDES`,
+  `Spore::Gap::EDGE_CORNERS` and `UnhonouredReport::AS_WRITTEN` are deep-frozen,
+  so a graph lays out in a worker Ractor.
+* Adapts to lutaml 0.12.8–0.12.19: constructor-only defaults stay out of parsed
+  documents (`lutaml_constructor_seeded`), `Point` coordinates map with
+  `render_default`, and the unmodeled Complement residue lutaml preserves is
+  dropped on output (elkrb echoes the modeled graph and nothing else).
+
 == 2.0.2
 
 * The model dependency is `lutaml` (`~> 0.12`), the renamed `lutaml-model`.
