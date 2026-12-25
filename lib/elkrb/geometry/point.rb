@@ -11,14 +11,22 @@ module Elkrb
       attribute :x, :float, default: -> { 0.0 }
       attribute :y, :float, default: -> { 0.0 }
 
+      # render_default: both coordinates are always written. A Point is a
+      # value object -- an absent coordinate IS the default, so a document
+      # that omits it reads back identical -- but lutaml renders the two
+      # construction paths differently since #1589: a `.new`-built instance
+      # omits a defaulted attribute, while a parsed one (`from_json("{}")`)
+      # materializes it. Without this declaration `Point.new.to_json` is `{}`
+      # and reading that back and writing it again gives
+      # `{"x":0.0,"y":0.0}`, so no Point document round-tripped.
       key_value do
-        map "x", to: :x
-        map "y", to: :y
+        map "x", to: :x, render_default: true
+        map "y", to: :y, render_default: true
       end
 
       yaml do
-        map "x", to: :x
-        map "y", to: :y
+        map "x", to: :x, render_default: true
+        map "y", to: :y, render_default: true
       end
 
       # Keyword-only on purpose. lutaml's own constructor takes the attributes
@@ -26,12 +34,10 @@ module Elkrb
       # dies inside it with a NoMethodError (`undefined method 'dig' for an
       # instance of Float`) instead of the ArgumentError this gem promises.
       #
-      # Nothing else happens here any more. The explicit zeros it used to force
-      # were compensation for lutaml 0.8 not rendering a default it had not
-      # seen assigned: 0.12 materializes constructor defaults (lutaml#1402), so
-      # a `.new`-built Point emits both coordinates whether they were given or
-      # defaulted, and `to_format(from_format(to_format(x))) == to_format(x)`
-      # holds for it.
+      # Nothing else happens here, and nothing may: the explicit zeros it once
+      # forced were compensation for lutaml 0.8 not rendering a default nobody
+      # had assigned, and the default is rendered by `render_default` now, on
+      # the mapping rule, where the wire contract belongs.
       #
       # The keyword-only signature is the API promise: `Point.new(1, 2)`
       # must raise ArgumentError, not the lutaml constructor's NoMethodError.

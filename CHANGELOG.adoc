@@ -2,6 +2,15 @@
 
 All notable changes to Elkrb are recorded here.
 
+== Unreleased
+
+* A key no elkrb model maps is carried through a layout instead of being
+  dropped: `metadata` on a node, an option on an edge section, a label inside a
+  label. The model gem keeps the unmodelled part of a parsed document beside
+  the model and writes it back out, so a producer that parks its own data in a
+  graph (sirena's `boundary_type`, for instance) gets it back after
+  `Elkrb.layout`. Nothing is read into these keys; they are the caller's.
+
 == 2.0.2
 
 * The model dependency is `lutaml` (`~> 0.12`), the renamed `lutaml-model`.

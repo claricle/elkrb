@@ -7,6 +7,16 @@ require "json"
 # from the .elkt source and ElkGraph.xtext. Never regenerate one from this
 # parser: an expectation produced by the code under test proves only
 # self-consistency.
+#
+# One convention an expectation has to record since lutaml 0.12.44: a key the
+# source carries and no elkrb model maps is NOT dropped any more. lutaml's
+# first-class Complement keeps the unmodelled residue of a parsed document
+# beside the model and merges it back on serialization (lutaml#1690), so
+# `recursive_labels` (a label inside a label, which ElkLabel cannot own) and
+# `edge_section_property` (layout options on a section, which no elkrb model
+# reads) both echo the key they were parsed with. Those two expectations were
+# edited by hand to say so; the rest of the corpus models everything its
+# source carries and is unchanged.
 ELKT_FIXTURES = File.expand_path("../../fixtures/elkt", __dir__)
 
 # Exact expected [line, column] per invalid fixture, each checked by hand

@@ -48,14 +48,17 @@ RSpec.describe "sirena consumer capture fixtures" do
     acc
   end
 
-  def key_anywhere?(value, key)
+  # Every `metadata` map in the document, in document order. The whole map is
+  # collected rather than the key's presence, so a value that survived only in
+  # shape -- an emptied or a stringified map -- fails here too.
+  def metadata_values(value, acc = [])
     case value
     when Hash
-      value.key?(key) ||
-        value.each_value.any? { |v| key_anywhere?(v, key) }
-    when Array then value.any? { |v| key_anywhere?(v, key) }
-    else false
+      acc << value["metadata"] if value.key?("metadata")
+      value.each_value { |v| metadata_values(v, acc) }
+    when Array then value.each { |v| metadata_values(v, acc) }
     end
+    acc
   end
 
   # known_crash_reason is a shared-example PARAMETER, not a `let` -- a
@@ -98,9 +101,17 @@ RSpec.describe "sirena consumer capture fixtures" do
         .to eq(JSON.generate(given))
     end
 
-    it "drops the unknown metadata key" do
-      expect(key_anywhere?(input, "metadata")).to be(true)
-      expect(key_anywhere?(output, "metadata")).to be(false)
+    # A key elkrb does not model is the caller's, so it is carried rather than
+    # destroyed: lutaml's first-class Complement holds the unmodelled residue
+    # of a parsed document beside the model and merges it back on
+    # serialization (lutaml#1690), and sirena's metadata -- boundary_type and
+    # all -- comes back out of a layout round trip. This example pinned the
+    # opposite ("drops the unknown metadata key") until lutaml 0.12.44, which
+    # is the same drift that carries an unmodelled elkt key through to
+    # spec/fixtures/elkt/*.json.
+    it "carries the unknown metadata key through to the output" do
+      expect(metadata_values(input)).not_to be_empty
+      expect(metadata_values(output)).to eq(metadata_values(input))
     end
   end
 

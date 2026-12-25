@@ -24,13 +24,21 @@ RSpec.describe Elkrb::Geometry::Point do
     end
   end
 
-  # The serialization contract of a bare instance, which is lutaml's rather
-  # than elkrb's since 0.12: constructor defaults are materialized
-  # (lutaml/lutaml#1402), so a `.new`-built Point emits both coordinates and
-  # `to_format(from_format(to_format(x))) == to_format(x)` holds for it. The
-  # initialize shape that used to force explicit zeros -- and with it the
-  # `Point.new(foo: 1).to_json == "{}"` rendering -- is gone; the keyword-only
-  # arity is all that is left of it.
+  # The serialization contract of a bare instance. Since lutaml#1589 a
+  # defaulted attribute is OMITTED unless a mapping rule says otherwise, and
+  # lutaml's two construction paths disagree about it: `Point.new` omits a
+  # defaulted coordinate, while `Point.from_json("{}")` materializes one. So
+  # the earlier `render_default`-free adaptation (which pinned the
+  # materialized zeros lutaml#1402 gave every instance) does not hold from the
+  # constructor any more.
+  #
+  # elkrb declares `render_default` on both rules rather than take either
+  # path's answer: a Point is a value object whose absent coordinate IS the
+  # default, so both coordinates are always written and
+  # `to_format(from_format(to_format(x))) == to_format(x)` holds from either
+  # side. The initialize shape that used to force explicit zeros -- and with
+  # it the `Point.new(foo: 1).to_json == "{}"` rendering -- is gone; the
+  # keyword-only arity is all that is left of it.
   describe "serialization of a bare instance" do
     it "renders explicit zeros when built with no arguments" do
       expect(JSON.parse(described_class.new.to_json))
@@ -42,11 +50,26 @@ RSpec.describe Elkrb::Geometry::Point do
         .to eq("x" => 0.0, "y" => 0.0)
     end
 
-    # The missing coordinate is defaulted internally and rendered too now: an
+    # The missing coordinate is defaulted internally and rendered too: an
     # omitted key could not survive a round trip, so the default is written.
     it "renders the coordinate it was given next to the defaulted one" do
       expect(JSON.parse(described_class.new(x: 1.0).to_json))
         .to eq("x" => 1.0, "y" => 0.0)
+    end
+
+    # The two construction paths are pinned to one answer on purpose. Without
+    # `render_default` the constructor wrote `{}` and the parse lane wrote the
+    # defaults, so a written-out Point read back as a different document than
+    # the one this instance came from -- the round trip below is the guard.
+    it "round-trips its own output through JSON and YAML" do
+      point = described_class.new(x: 1.0)
+
+      expect(described_class.from_json(point.to_json).to_json)
+        .to eq(point.to_json)
+      expect(described_class.from_yaml(point.to_yaml).to_yaml)
+        .to eq(point.to_yaml)
+      expect(described_class.from_json(described_class.new.to_json).to_json)
+        .to eq(described_class.new.to_json)
     end
 
     # The y key is quoted in YAML on purpose: `y` is a YAML 1.1 boolean-like
