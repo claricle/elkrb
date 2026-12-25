@@ -5,12 +5,25 @@ require "spec_helper"
 RSpec.describe Elkrb::Layout::AlgorithmRegistry do
   # AlgorithmRegistry holds process-wide state; any example that
   # registers a test double must not leak into the rest of the suite.
+  #
+  # The restore hands back a SHAREABLE snapshot, not the `dup` it saved:
+  # `dup` answers a plain unfrozen Hash, and a worker Ractor may only read
+  # shareable values out of a class or module, so writing the copies back
+  # left `@algorithms` unshareable for the rest of the run and
+  # spec/elkrb/ractor_spec.rb raised Ractor::IsolationError out of
+  # AlgorithmRegistry.get in any order that ran this file first. Reproduce
+  # with `rspec --order defined <this file> spec/elkrb/ractor_spec.rb`.
+  # corpus_spec.rb's own slow-algorithm registration restores the same way.
   around do |example|
     algorithms_before = described_class.instance_variable_get(:@algorithms).dup
     metadata_before = described_class.instance_variable_get(:@metadata).dup
     example.run
-    described_class.instance_variable_set(:@algorithms, algorithms_before)
-    described_class.instance_variable_set(:@metadata, metadata_before)
+    described_class.instance_variable_set(
+      :@algorithms, Ractor.make_shareable(algorithms_before),
+    )
+    described_class.instance_variable_set(
+      :@metadata, Ractor.make_shareable(metadata_before),
+    )
   end
 
   describe ".registered_name" do
