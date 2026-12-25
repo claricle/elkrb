@@ -19,10 +19,10 @@ RSpec.describe Elkrb::Layout::AlgorithmRegistry do
     metadata_before = described_class.instance_variable_get(:@metadata).dup
     example.run
     described_class.instance_variable_set(
-      :@algorithms, Ractor.make_shareable(algorithms_before),
+      :@algorithms, Ractor.make_shareable(algorithms_before)
     )
     described_class.instance_variable_set(
-      :@metadata, Ractor.make_shareable(metadata_before),
+      :@metadata, Ractor.make_shareable(metadata_before)
     )
   end
 
