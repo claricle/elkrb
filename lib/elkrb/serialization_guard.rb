@@ -38,6 +38,14 @@ module Elkrb
     NO_NUMBER_SPELLING = %i[json jsonl].freeze
     private_constant :NO_NUMBER_SPELLING
 
+    # elkrb echoes the modeled graph and nothing else. lutaml preserves a
+    # document's unmodeled residue as a Complement and merges it back on
+    # output (lutaml#1704, 0.12.19+); every lane attaches it through this
+    # writer, so the residue is dropped where it arrives.
+    def complement=(_complement)
+      @complement = nil
+    end
+
     # lutaml's own format-validation hook: `Lutaml::Model::Serialize#to_format`
     # calls it before handing the document to a format lane. Sitting here
     # rather than in a setter is the point -- a value arrives through a
