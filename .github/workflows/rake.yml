@@ -39,7 +39,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: ruby/setup-ruby@e81a8fa391b11a595c1b7ed84177cc0fe02faf83 # v1
+      # The pin must be newer than the Ruby it installs: setup-ruby resolves
+      # `4.1` through the version list bundled at the pinned commit, and the
+      # 2026-10-09 pin (e81a8fa) only knows up to 4.0.7.
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: ${{ matrix.ruby }}
           rubygems: latest
