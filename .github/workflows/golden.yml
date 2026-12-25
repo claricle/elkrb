@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # Same pin as rake.yml: the 2026-10-09 pin (e81a8fa) predates Ruby 4.1
       # and fails with "Unknown version 4.1".
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+      - uses: ruby/setup-ruby@f884dc15baee04711bdc8ba045734660bee089a8 # v1.350.0
         with:
           ruby-version: ${{ matrix.ruby }}
           # No Gemfile.lock is committed in this gem (ground rule: resolves
