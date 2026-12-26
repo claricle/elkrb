@@ -2,6 +2,16 @@
 
 All notable changes to Elkrb are recorded here.
 
+== 2.0.5
+
+* The `lutaml` floor is 0.12.48 — the first release whose platform gems
+  carry Ruby 4.1.0-final builds (lutaml#1945).
+* Ruby 4.1 is a required test leg on ubuntu-latest and macos-latest (the
+  4.1 + windows-latest combination stays excluded: ruby-builder ships no 4.1
+  for Windows yet); `ruby/setup-ruby` floats at `v1`.
+* The benchmark evidence is refreshed for this version (the release spec
+  requires the committed summary to carry the current `Elkrb::VERSION`).
+
 == 2.0.4
 
 * Ruby 4.1 joins the test matrix (`rake` and `golden`): ubuntu-latest and
