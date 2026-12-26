@@ -14,10 +14,7 @@ jobs:
   rake:
     name: Test on Ruby ${{ matrix.ruby }} ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    # Ruby 4.1 macOS stays informational until lutaml's darwin 4.1
-    # bundle loads on 4.1.0 final (lutaml#1945); the ubuntu 4.1 leg
-    # passes and is required.
-    continue-on-error: ${{ matrix.ruby == '4.0' || (matrix.ruby == '4.1' && matrix.os == 'macos-latest') }}
+    continue-on-error: ${{ matrix.ruby == '4.0' }}
     concurrency:
       group: >-
         ${{ github.workflow }}-${{ matrix.os }}-${{ matrix.ruby }}-${{
