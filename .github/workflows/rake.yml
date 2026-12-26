@@ -14,7 +14,10 @@ jobs:
   rake:
     name: Test on Ruby ${{ matrix.ruby }} ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.ruby == '4.0' }}
+    # Ruby 4.1 macOS stays informational until lutaml's darwin 4.1
+    # bundle loads on 4.1.0 final (lutaml#1945); the ubuntu 4.1 leg
+    # passes and is required.
+    continue-on-error: ${{ matrix.ruby == '4.0' || (matrix.ruby == '4.1' && matrix.os == 'macos-latest') }}
     concurrency:
       group: >-
         ${{ github.workflow }}-${{ matrix.os }}-${{ matrix.ruby }}-${{
@@ -39,10 +42,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      # The pin must be newer than the Ruby it installs: setup-ruby resolves
-      # `4.1` through the version list bundled at the pinned commit, and the
-      # 2026-10-09 pin (e81a8fa) only knows up to 4.0.7.
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           rubygems: latest
