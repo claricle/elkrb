@@ -14,7 +14,9 @@ jobs:
   rake:
     name: Test on Ruby ${{ matrix.ruby }} ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.ruby == '4.0' }}
+    # ruby-head is the canary leg (#135): informational, so the next
+    # Ruby's breakages surface before a release.
+    continue-on-error: ${{ matrix.ruby == '4.0' || matrix.ruby == 'ruby-head' }}
     concurrency:
       group: >-
         ${{ github.workflow }}-${{ matrix.os }}-${{ matrix.ruby }}-${{
@@ -24,7 +26,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        ruby: ["3.3", "3.4", "4.0", "4.1"]
+        ruby: ["3.3", "3.4", "4.0", "4.1", "ruby-head"]
         os: [macos-latest, ubuntu-latest, windows-latest]
         # ruby/setup-ruby has no Ruby 4.1 build for Windows yet (ruby-builder
         # ships 4.1 for Linux and macOS only), so that combination cannot run.
