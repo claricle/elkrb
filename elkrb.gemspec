@@ -45,6 +45,6 @@ Gem::Specification.new do |spec|
   # Encoding::UndefinedConversionError out of `bundler/setup` -- which is how
   # the CLI died under a US-ASCII locale, where `elkrb validate` promises an
   # ASCII report. spec/gemspec_spec.rb holds the line.
-  spec.add_dependency "lutaml", "~> 0.12.0"
+  spec.add_dependency "lutaml", "~> 0.12.48"
   spec.add_dependency "thor", "~> 1.4"
 end
