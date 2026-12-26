@@ -2,6 +2,14 @@
 
 All notable changes to Elkrb are recorded here.
 
+== 2.0.5
+
+* The `lutaml` dependency is floored at `~> 0.12.48`. 0.12.44 and 0.12.47
+  ship Ruby 4.1 platform gems cross-built against 4.1.0-preview1 (ABI 5),
+  which load on the Ruby 4.1.0 final (ABI 8) and abort; 0.12.48 is the first
+  release built without them. A fresh resolve already picked 0.12.48, so the
+  floor only states what the test matrices now run against.
+
 == 2.0.4
 
 * Ruby 4.1 joins the test matrix (`rake` and `golden`): ubuntu-latest and
