@@ -49,6 +49,7 @@ jobs:
           bundler-cache: false
       - run: bundle install --jobs 4 --retry 3
       - run: bundle exec rake
+      - run: bundle exec rake release:check
 
   tests-passed:
     name: tests-passed
