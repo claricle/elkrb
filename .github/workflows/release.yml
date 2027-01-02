@@ -36,7 +36,7 @@ jobs:
           ref: ${{ github.event.client_payload.sha || github.sha }}
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: "4.1"
           bundler-cache: false
       - name: Require a reviewed version bump
         run: |
