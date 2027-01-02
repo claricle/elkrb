@@ -2,6 +2,12 @@
 
 All notable changes to Elkrb are recorded here.
 
+== 2.0.6
+
+* The `lutaml` dependency is `~> 0.12`, resolving lutaml 0.12.90 and
+  moxml 0.7.1.
+* The benchmark evidence is refreshed for this version.
+
 == 2.0.5
 
 * The `lutaml` floor is 0.12.48 — the first release whose platform gems
